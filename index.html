@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventaris Sekolah</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        .loading-spinner {
+            border: 2px solid #f3f4f6;
+            border-top: 2px solid #3b82f6;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            padding: 12px 24px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+        .toast.show {
+            transform: translateX(0);
+        }
+        .toast.success {
+            background-color: #10b981;
+        }
+        .toast.error {
+            background-color: #ef4444;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 font-sans">
+  <div class="min-h-full"><!-- Header -->
+   <header class="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 shadow-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+     <div class="flex items-center justify-between">
+      <div class="flex items-center space-x-4">
+       <div class="bg-white bg-opacity-20 p-3 rounded-full">
+        <svg class="w-10 h-10 text-white" fill="currentColor" viewbox="0 0 100 100"><!-- Shield background --> <path d="M50 5 L20 15 L20 45 Q20 70 50 95 Q80 70 80 45 L80 15 Z" fill="currentColor" opacity="0.9" /> <!-- Cross symbol --> <rect x="45" y="20" width="10" height="25" fill="white" /> <rect x="35" y="30" width="30" height="10" fill="white" /> <!-- Open book at bottom --> <path d="M30 55 L50 50 L70 55 L70 75 L50 70 L30 75 Z" fill="white" opacity="0.8" /> <line x1="50" y1="50" x2="50" y2="75" stroke="white" stroke-width="1" /> <!-- Stars around --> <circle cx="25" cy="25" r="2" fill="white" opacity="0.7" /> <circle cx="75" cy="25" r="2" fill="white" opacity="0.7" /> <circle cx="25" cy="75" r="2" fill="white" opacity="0.7" /> <circle cx="75" cy="75" r="2" fill="white" opacity="0.7" /> <!-- School initials --> <text x="50" y="88" text-anchor="middle" font-size="8" fill="white" font-weight="bold">
+          SKS
+         </text>
+        </svg>
+       </div>
+       <div>
+        <h1 id="app-title" class="text-4xl font-bold text-white drop-shadow-lg">📚 Inventaris Sekolah</h1>
+        <p id="school-name" class="text-white text-opacity-90 mt-1 text-lg">🏫 Sekolah SMA Kristen Sunodia</p>
+       </div>
+      </div>
+      <div class="flex items-center space-x-4">
+       <div class="bg-white bg-opacity-30 backdrop-blur-sm px-6 py-3 rounded-2xl border-2 border-white border-opacity-50 shadow-lg"><span class="text-black text-sm font-medium drop-shadow-md">📦 Total Barang:</span> <span id="total-items" class="text-black font-bold ml-2 text-2xl drop-shadow-md">0</span>
+       </div>
+      </div>
+     </div>
+    </div>
+   </header><!-- Main Content -->
+   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"><!-- Add Item Form -->
+    <div class="bg-gradient-to-br from-cyan-50 to-blue-100 rounded-2xl shadow-lg border-2 border-cyan-200 p-8 mb-8 relative overflow-hidden">
+     <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-yellow-300 to-orange-300 rounded-full opacity-20 -translate-y-16 translate-x-16"></div>
+     <div class="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-br from-pink-300 to-purple-300 rounded-full opacity-20 translate-y-12 -translate-x-12"></div>
+     <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center"><span class="text-3xl mr-3">✨</span> Tambah Barang Inventaris <span class="text-3xl ml-3">🎒</span></h2>
+     <form id="add-item-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div><label for="nama-barang" class="block text-sm font-medium text-gray-700 mb-2">Nama Barang</label> <select id="nama-barang" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required> <option value="">Pilih Barang</option> <option value="Komputer">Komputer</option> <option value="Printer">Printer</option> <option value="LCD Proyektor">LCD Proyektor</option> <option value="Speaker">Speaker</option> <option value="Meja">Meja</option> <option value="Kursi">Kursi</option> <option value="Lemari">Lemari</option> <option value="Papan Tulis">Papan Tulis</option> <option value="Jam Dinding">Jam Dinding</option> <option value="Televisi">Televisi</option> <option value="Kamera">Kamera</option> <option value="Kabel HDMI">Kabel HDMI</option> <option value="AC">AC</option> <option value="Kipas Angin">Kipas Angin</option> <option value="Lainnya">Lainnya</option> </select>
+      </div>
+      <div><label for="jumlah" class="block text-sm font-medium text-gray-700 mb-2">Jumlah</label> <input type="number" id="jumlah" min="1" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+      </div>
+      <div><label for="kondisi" class="block text-sm font-medium text-gray-700 mb-2">Kondisi</label> <select id="kondisi" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required> <option value="">Pilih Kondisi</option> <option value="Baik">Baik</option> <option value="Dalam Perbaikan">Dalam Perbaikan</option> <option value="Rusak">Rusak</option> </select>
+      </div>
+      <div><label for="lokasi" class="block text-sm font-medium text-gray-700 mb-2">Lokasi</label> <select id="lokasi" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required> <option value="">Pilih Lokasi</option> <option value="Kelas 10A">Kelas 10A</option> <option value="Kelas 10B">Kelas 10B</option> <option value="Kelas 11A">Kelas 11A</option> <option value="Kelas 11B">Kelas 11B</option> <option value="Kelas 12A">Kelas 12A</option> <option value="Kelas 12B">Kelas 12B</option> <option value="Lab Komputer">Lab Komputer</option> <option value="Lab IPA">Lab IPA</option> <option value="Perpustakaan">Perpustakaan</option> <option value="Ruang Guru">Ruang Guru</option> <option value="Kantor TU">Kantor TU</option> <option value="Ruang Kepala Sekolah">Ruang Kepala Sekolah</option> <option value="Aula">Aula</option> <option value="Gudang">Gudang</option> </select>
+      </div>
+      <div class="flex items-end"><button type="submit" id="add-btn" class="w-full bg-gradient-to-r from-green-400 to-blue-500 hover:from-green-500 hover:to-blue-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-200 flex items-center justify-center"> <span class="text-xl mr-2">➕</span> <span id="add-btn-text">Tambah Barang</span>
+        <div id="add-btn-spinner" class="loading-spinner ml-2 hidden"></div></button>
+      </div>
+     </form>
+    </div><!-- Filter and Search -->
+    <div class="bg-gradient-to-br from-pink-50 to-purple-100 rounded-2xl shadow-lg border-2 border-pink-200 p-8 mb-8 relative overflow-hidden">
+     <div class="absolute top-0 left-0 w-20 h-20 bg-gradient-to-br from-green-300 to-teal-300 rounded-full opacity-30 -translate-y-10 -translate-x-10"></div>
+     <div class="absolute bottom-0 right-0 w-28 h-28 bg-gradient-to-br from-indigo-300 to-purple-300 rounded-full opacity-20 translate-y-14 translate-x-14"></div>
+     <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center relative z-10"><span class="text-2xl mr-3">🔍</span> Filter &amp; Pencarian <span class="text-2xl ml-3">🎯</span></h3>
+     <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div><label for="search" class="block text-sm font-medium text-gray-700 mb-2">Cari Barang</label> <input type="text" id="search" placeholder="Ketik nama barang..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+      </div>
+      <div><label for="filter-kondisi" class="block text-sm font-medium text-gray-700 mb-2">Filter Kondisi</label> <select id="filter-kondisi" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"> <option value="">Semua Kondisi</option> <option value="Baik">Baik</option> <option value="Dalam Perbaikan">Dalam Perbaikan</option> <option value="Rusak">Rusak</option> </select>
+      </div>
+      <div><label for="filter-lokasi" class="block text-sm font-medium text-gray-700 mb-2">Filter Lokasi</label> <select id="filter-lokasi" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"> <option value="">Semua Lokasi</option> <option value="Kelas 10A">Kelas 10A</option> <option value="Kelas 10B">Kelas 10B</option> <option value="Kelas 11A">Kelas 11A</option> <option value="Kelas 11B">Kelas 11B</option> <option value="Kelas 12A">Kelas 12A</option> <option value="Kelas 12B">Kelas 12B</option> <option value="Lab Komputer">Lab Komputer</option> <option value="Lab IPA">Lab IPA</option> <option value="Perpustakaan">Perpustakaan</option> <option value="Ruang Guru">Ruang Guru</option> <option value="Kantor TU">Kantor TU</option> <option value="Ruang Kepala Sekolah">Ruang Kepala Sekolah</option> <option value="Aula">Aula</option> <option value="Gudang">Gudang</option> </select>
+      </div>
+      <div class="flex items-end"><button id="clear-filters" class="w-full bg-gradient-to-r from-orange-400 to-red-500 hover:from-orange-500 hover:to-red-600 text-white font-bold py-3 px-4 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-200 flex items-center justify-center"> <span class="text-lg mr-2">🔄</span> Reset Filter </button>
+      </div>
+     </div>
+    </div><!-- Inventory List -->
+    <div class="bg-gradient-to-br from-green-50 to-teal-100 rounded-2xl shadow-xl border-2 border-green-200 overflow-hidden">
+     <div class="px-8 py-6 bg-gradient-to-r from-teal-500 to-green-500 border-b border-teal-300">
+      <h3 class="text-2xl font-bold text-white flex items-center"><span class="text-3xl mr-3">📋</span> Daftar Inventaris <span class="text-3xl ml-3">📊</span></h3>
+     </div>
+     <div class="overflow-x-auto">
+      <table class="w-full">
+       <thead class="bg-gradient-to-r from-indigo-100 to-purple-100">
+        <tr>
+         <th class="px-6 py-4 text-left text-sm font-bold text-indigo-800 uppercase tracking-wider">📦 Nama Barang</th>
+         <th class="px-6 py-4 text-left text-sm font-bold text-indigo-800 uppercase tracking-wider">🔢 Jumlah</th>
+         <th class="px-6 py-4 text-left text-sm font-bold text-indigo-800 uppercase tracking-wider">⚡ Kondisi</th>
+         <th class="px-6 py-4 text-left text-sm font-bold text-indigo-800 uppercase tracking-wider">📍 Lokasi</th>
+         <th class="px-6 py-4 text-left text-sm font-bold text-indigo-800 uppercase tracking-wider">📅 Tanggal Input</th>
+         <th class="px-6 py-4 text-left text-sm font-bold text-indigo-800 uppercase tracking-wider">⚙️ Aksi</th>
+        </tr>
+       </thead>
+       <tbody id="inventory-list" class="bg-white divide-y divide-gray-200">
+        <tr id="empty-state">
+         <td colspan="6" class="px-6 py-16 text-center">
+          <div class="flex flex-col items-center">
+           <div class="text-8xl mb-6">
+            📦
+           </div>
+           <p class="text-2xl font-bold text-gray-600 mb-2">Belum ada data inventaris! 🤔</p>
+           <p class="text-lg text-gray-500 mb-4">Yuk mulai tambahkan barang inventaris sekolah! ✨</p>
+           <div class="flex space-x-2 text-4xl"><span>🎒</span> <span>💻</span> <span>🖨️</span> <span>📚</span> <span>✏️</span>
+           </div>
+          </div></td>
+        </tr>
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </main><!-- Footer -->
+   <footer class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+     <div class="text-center">
+      <div class="flex justify-center space-x-4 text-3xl mb-4"><span>🌟</span> <span>🎓</span> <span>📚</span> <span>🏫</span> <span>🌟</span>
+      </div>
+      <p id="footer-text" class="text-white text-lg font-medium">©️2025 Sistem Inventaris Sekolah</p>
+      <p class="text-white text-opacity-80 text-sm mt-2">Dibuat dengan ❤️ untuk pendidikan yang lebih baik! ✨</p>
+     </div>
+    </div>
+   </footer>
+  </div><!-- Edit Modal -->
+  <div id="edit-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+   <div class="flex items-center justify-center min-h-screen p-4">
+    <div class="bg-gradient-to-br from-yellow-50 to-orange-100 rounded-2xl shadow-2xl max-w-md w-full p-8 border-2 border-yellow-200">
+     <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center"><span class="text-3xl mr-3">✏️</span> Edit Barang Inventaris <span class="text-3xl ml-3">📝</span></h3>
+     <form id="edit-form">
+      <div class="space-y-4">
+       <div><label for="edit-nama-barang" class="block text-sm font-medium text-gray-700 mb-2">Nama Barang</label> <input type="text" id="edit-nama-barang" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" readonly>
+       </div>
+       <div><label for="edit-jumlah" class="block text-sm font-medium text-gray-700 mb-2">Jumlah</label> <input type="number" id="edit-jumlah" min="1" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+       </div>
+       <div><label for="edit-kondisi" class="block text-sm font-medium text-gray-700 mb-2">Kondisi</label> <select id="edit-kondisi" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required> <option value="Baik">Baik</option> <option value="Dalam Perbaikan">Dalam Perbaikan</option> <option value="Rusak">Rusak</option> </select>
+       </div>
+       <div><label for="edit-lokasi" class="block text-sm font-medium text-gray-700 mb-2">Lokasi</label> <select id="edit-lokasi" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required> <option value="Kelas 10A">Kelas 10A</option> <option value="Kelas 10B">Kelas 10B</option> <option value="Kelas 11A">Kelas 11A</option> <option value="Kelas 11B">Kelas 11B</option> <option value="Kelas 12A">Kelas 12A</option> <option value="Kelas 12B">Kelas 12B</option> <option value="Lab Komputer">Lab Komputer</option> <option value="Lab IPA">Lab IPA</option> <option value="Perpustakaan">Perpustakaan</option> <option value="Ruang Guru">Ruang Guru</option> <option value="Kantor TU">Kantor TU</option> <option value="Ruang Kepala Sekolah">Ruang Kepala Sekolah</option> <option value="Aula">Aula</option> <option value="Gudang">Gudang</option> </select>
+       </div>
+      </div>
+      <div class="flex space-x-4 mt-8"><button type="button" id="cancel-edit" class="flex-1 bg-gradient-to-r from-gray-400 to-gray-600 hover:from-gray-500 hover:to-gray-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-200 flex items-center justify-center"> <span class="text-lg mr-2">❌</span> Batal </button> <button type="submit" id="save-edit" class="flex-1 bg-gradient-to-r from-green-400 to-blue-500 hover:from-green-500 hover:to-blue-600 text-white font-bold py-3 px-4 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-200 flex items-center justify-center"> <span class="text-lg mr-2">💾</span> <span id="save-edit-text">Simpan</span>
+        <div id="save-edit-spinner" class="loading-spinner ml-2 hidden"></div></button>
+      </div>
+     </form>
+    </div>
+   </div>
+  </div><!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+   <div class="flex items-center justify-center min-h-screen p-4">
+    <div class="bg-gradient-to-br from-red-50 to-pink-100 rounded-2xl shadow-2xl max-w-sm w-full p-8 border-2 border-red-200">
+     <div class="text-center">
+      <div class="text-6xl mb-4">
+       ⚠️
+      </div>
+      <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center justify-center"><span class="text-2xl mr-2">🗑️</span> Hapus Barang <span class="text-2xl ml-2">❓</span></h3>
+      <p class="text-gray-600 mb-8 text-lg">Apakah Anda yakin ingin menghapus barang ini? Tindakan ini tidak dapat dibatalkan! 😱</p>
+      <div class="flex space-x-4"><button id="cancel-delete" class="flex-1 bg-gradient-to-r from-green-400 to-teal-500 hover:from-green-500 hover:to-teal-600 text-white font-bold py-3 px-4 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-200 flex items-center justify-center"> <span class="text-lg mr-2">✅</span> Batal </button> <button id="confirm-delete" class="flex-1 bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-200 flex items-center justify-center"> <span class="text-lg mr-2">💥</span> <span id="delete-text">Hapus</span>
+        <div id="delete-spinner" class="loading-spinner ml-2 hidden"></div></button>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+        let inventoryData = [];
+        let filteredData = [];
+        let currentEditItem = null;
+        let currentDeleteItem = null;
+
+        // Default configuration
+        const defaultConfig = {
+            app_title: "Inventaris Sekolah",
+            school_name: "Sekolah SMA Kristen Sunodia", 
+            footer_text: "©️2025 Sistem Inventaris Sekolah",
+            background_color: "#f8fafc",
+            surface_color: "#ffffff",
+            text_color: "#1f2937",
+            primary_action_color: "#2563eb",
+            secondary_action_color: "#6b7280"
+        };
+
+        // Data handler for SDK
+        const dataHandler = {
+            onDataChanged(data) {
+                inventoryData = data;
+                filteredData = [...data];
+                updateInventoryDisplay();
+                updateTotalCount();
+            }
+        };
+
+        // Initialize SDKs
+        async function initializeApp() {
+            if (window.dataSdk) {
+                const initResult = await window.dataSdk.init(dataHandler);
+                if (!initResult.isOk) {
+                    showToast('Gagal menginisialisasi penyimpanan data', 'error');
+                }
+            }
+
+            if (window.elementSdk) {
+                await window.elementSdk.init({
+                    defaultConfig,
+                    onConfigChange: async (config) => {
+                        const appTitle = config.app_title || defaultConfig.app_title;
+                        const schoolName = config.school_name || defaultConfig.school_name;
+                        const footerText = config.footer_text || defaultConfig.footer_text;
+                        const backgroundColor = config.background_color || defaultConfig.background_color;
+                        const surfaceColor = config.surface_color || defaultConfig.surface_color;
+                        const textColor = config.text_color || defaultConfig.text_color;
+                        const primaryActionColor = config.primary_action_color || defaultConfig.primary_action_color;
+                        const secondaryActionColor = config.secondary_action_color || defaultConf
